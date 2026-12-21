@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}校内认证 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    <h1>先证明你是<br>这个学校的人。</h1>
+    <p>拼车要和陌生人同车，身份可信比什么都重要。用学号 + 学校邮箱做一次认证，之后卡片上会带上认证标识。</p>
+
+    <ol class="steps">
+      <li class="{{ 'done' if step == 'code' }}">
+        <b>填写学号与学校邮箱</b>
+        <span>必须是白名单内的学校域名，如 @csust.edu.cn</span>
+      </li>
+      <li class="{{ 'active' if step == 'code' }}">
+        <b>输入邮箱里的 6 位验证码</b>
+        <span>{{ ttl }} 分钟内有效，过期可重新获取</span>
+      </li>
+      <li>
+        <b>认证完成，开始拼车</b>
+        <span>发布行程、申请座位都会带上「已认证」标识</span>
+      </li>
+    </ol>
+
+    <p class="muted small">
+      支持域名：{% for d in domains %}<span class="chip">@{{ d }}</span>{% endfor %}
+    </p>
+  </div>
+
+  <div class="auth-card">
+    {% if step == 'form' %}
+      <h2>第 1 步 · 填写信息</h2>
+      <p class="muted small">学号和邮箱只用于校内身份核验，不会公开展示。</p>
+
+      <form method="post" action="{{ url_for('verify') }}">
+        <input type="hidden" name="action" value="send">
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <label class="field">
+          <span>学号</span>
+          <input type="text" name="student_no" value="{{ form.student_no or '' }}"
+                 required placeholder="6～16 位数字或字母">
+        </label>
+
+        <label class="field">
+          <span>学校邮箱</span>
+          <input type="email" name="campus_email" value="{{ form.campus_email or '' }}"
+                 required placeholder="如 202401170446@csust.edu.cn">
+          <small class="hint">认证通过的邮箱会绑定到这个账号，一个邮箱只能认证一个账号</small>
+        </label>
+
+        <button class="btn btn-primary btn-block" type="submit">发送验证码</button>
+      </form>
+
+    {% else %}
+      <h2>第 2 步 · 输入验证码</h2>
+      <p class="muted small">
+        已发送至 <b>{{ form.campus_email }}</b>，{{ ttl }} 分钟内有效。
+        {% if config.MAIL_MODE != 'smtp' %}<br>当前是开发模式，验证码会直接显示在页面顶部提示条里。{% endif %}
+      </p>
+
+      <form method="post" action="{{ url_for('verify') }}">
+        <input type="hidden" name="action" value="confirm">
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <label class="field">
+          <span>6 位验证码</span>
+          <input class="code-input" type="text" name="code" inputmode="numeric" maxlength="6"
+                 pattern="\d{6}" required autofocus placeholder="000000">
+        </label>
+
+        <button class="btn btn-primary btn-block" type="submit">完成认证</button>
+      </form>
+
+      <form class="resend" method="post" action="{{ url_for('verify') }}">
+        <input type="hidden" name="action" value="send">
+        <input type="hidden" name="student_no" value="{{ form.student_no }}">
+        <input type="hidden" name="campus_email" value="{{ form.campus_email }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="link-btn" type="submit">没收到？重新获取验证码</button>
+      </form>
+
+      <form class="resend" method="get" action="{{ url_for('verify') }}">
+        <button class="link-btn muted" type="submit">换个学号 / 邮箱</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

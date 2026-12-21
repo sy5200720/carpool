@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}校园拼车{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">拼</span>
+        <span class="brand-text">校园拼车<small>同路，一起走</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}">找车</a>
+        {% if me %}
+          <a href="{{ url_for('create_trip') }}">发布行程</a>
+          <a href="{{ url_for('my_trips') }}">我发布的</a>
+          <a href="{{ url_for('my_bookings') }}">我拼的</a>
+          {% if me.is_verified %}
+            <span class="nav-user" title="{{ me.username }}">
+              <span class="avatar">{{ me.nickname[0] }}</span>{{ me.nickname }}
+              <span class="vmark" title="已通过校内认证">✓</span>
+            </span>
+          {% else %}
+            <a class="nav-verify" href="{{ url_for('verify') }}">校园认证</a>
+            <span class="nav-user" title="{{ me.username }}">
+              <span class="avatar">{{ me.nickname[0] }}</span>{{ me.nickname }}
+            </span>
+          {% endif %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('logout') }}">退出</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">登录</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">注册</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="wrap flash-area">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>校园拼车 · 校内同学互助出行平台</p>
+      <p class="muted">请核验同行人身份，注意出行安全；平台仅提供信息撮合，不收取任何费用。</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}登录 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    <h1>同路的人，<br>就在下一站。</h1>
+    <p>登录后可以发布行程、申请拼车、管理自己的座位。</p>
+    <ul class="auth-points">
+      <li>校内同学实名昵称，拼车更放心</li>
+      <li>车主审核座位，满员自动停止报名</li>
+      <li>行程、申请一处管理，不丢消息</li>
+    </ul>
+  </div>
+
+  <form class="auth-card" method="post" action="{{ url_for('login') }}">
+    <h2>登录</h2>
+    <p class="muted small">还没账号？<a class="link" href="{{ url_for('register') }}">立即注册</a></p>
+
+    <input type="hidden" name="next" value="{{ next or '' }}">
+
+    <label class="field">
+      <span>用户名</span>
+      <input type="text" name="username" value="{{ form.username or '' }}" required autofocus placeholder="注册时填的用户名">
+    </label>
+
+    <label class="field">
+      <span>密码</span>
+      <input type="password" name="password" required placeholder="至少 6 位">
+    </label>
+
+    <button class="btn btn-primary btn-block" type="submit">登录</button>
+    <p class="muted small demo">演示账号：<code>xiaoming / 123456</code></p>
+  </form>
+</div>
+{% endblock %}

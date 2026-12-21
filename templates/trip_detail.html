@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.from_place }} → {{ trip.to_place }} · 校园拼车{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← 返回行程列表</a>
+
+<div class="detail">
+  <div class="detail-main">
+    <div class="panel">
+      <div class="trip-top">
+        <div class="route big">
+          <span class="place">{{ trip.from_place }}</span>
+          <span class="route-line"><i></i></span>
+          <span class="place">{{ trip.to_place }}</span>
+        </div>
+        <span class="badge {% if trip.status == 'full' %}badge-warn{% elif trip.status == 'closed' %}badge-mute{% else %}badge-ok{% endif %}">
+          {{ trip.status_text }}
+        </span>
+      </div>
+
+      <dl class="facts">
+        <div><dt>出发时间</dt><dd>{{ trip.depart_time.strftime('%Y年%m月%d日') }} {{ trip.depart_time|weekday }} {{ trip.depart_time.strftime('%H:%M') }}</dd></div>
+        <div><dt>剩余座位</dt><dd><b>{{ trip.seats_left }}</b> / {{ trip.seats_total }} 座</dd></div>
+        <div><dt>每人费用</dt><dd>{% if trip.price > 0 %}¥{{ '%.0f'|format(trip.price) }}{% else %}免费{% endif %}</dd></div>
+        <div><dt>车主要求</dt><dd>{{ '需要车主确认' if trip.need_approve else '报名即成功' }}</dd></div>
+        {% if trip.car_info %}<div><dt>车辆信息</dt><dd>{{ trip.car_info }}</dd></div>{% endif %}
+      </dl>
+
+      {% if trip.note %}
+        <div class="note">
+          <h3>车主留言</h3>
+          <p>{{ trip.note }}</p>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if me and me.id == trip.driver_id %}
+      <div class="panel">
+        <div class="panel-head">
+          <h3>收到的申请 <span class="count">{{ applications|length }}</span></h3>
+          <form method="post" action="{{ url_for('close_trip', trip_id=trip.id) }}">
+            <button class="btn btn-ghost btn-sm" type="submit">
+              {{ '重新开放行程' if trip.status == 'closed' else '关闭行程' }}
+            </button>
+          </form>
+        </div>
+
+        {% if applications %}
+          <ul class="apps">
+            {% for b in applications %}
+              <li class="app">
+                <span class="avatar">{{ b.passenger.nickname[0] }}</span>
+                <div class="app-body">
+                  <p class="app-name">
+                    {{ b.passenger.nickname }}
+                    {% if b.passenger.is_verified %}<span class="vmark" title="已通过校内认证">✓</span>{% endif %}
+                    <span class="muted small">{{ b.seats }} 座</span>
+                    <span class="badge badge-sm
+                      {% if b.status == 'approved' %}badge-ok{% elif b.status == 'pending' %}badge-warn{% else %}badge-mute{% endif %}">
+                      {{ b.status_text }}
+                    </span>
+                  </p>
+                  <p class="muted small">
+                    {% if b.passenger.phone %}电话 {{ b.passenger.phone }} · {% endif %}
+                    {% if b.passenger.college %}{{ b.passenger.college }} · {% endif %}
+                    {{ b.created_at.strftime('%m-%d %H:%M') }} 申请
+                  </p>
+                  {% if b.message %}<p class="app-msg">“{{ b.message }}”</p>{% endif %}
+                </div>
+                <div class="app-actions">
+                  {% if b.status == 'pending' %}
+                    <form method="post" action="{{ url_for('handle_booking', booking_id=b.id, action='approve') }}">
+                      <button class="btn btn-primary btn-sm" type="submit">同意</button>
+                    </form>
+                    <form method="post" action="{{ url_for('handle_booking', booking_id=b.id, action='reject') }}">
+                      <button class="btn btn-ghost btn-sm" type="submit">拒绝</button>
+                    </form>
+                  {% elif b.status == 'approved' %}
+                    <form method="post" action="{{ url_for('handle_booking', booking_id=b.id, action='remove') }}">
+                      <button class="btn btn-ghost btn-sm" type="submit">移除</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">还没有人申请，去首页看看或者等等看。</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <div class="panel driver-card">
+      <span class="avatar lg">{{ trip.driver.nickname[0] }}</span>
+      <h3>
+        {{ trip.driver.nickname }}
+        {% if trip.driver.is_verified %}<span class="vmark" title="已通过校内认证">✓ 已认证</span>{% endif %}
+      </h3>
+      <p class="muted small">
+        {% if trip.driver.college %}{{ trip.driver.college }}{% else %}校内同学{% endif %}
+        {% if trip.driver.phone %}<br>电话 {{ trip.driver.phone }}{% endif %}
+      </p>
+      <p class="muted small">发布于 {{ trip.created_at.strftime('%m-%d %H:%M') }}</p>
+    </div>
+
+    {% if not me %}
+      <div class="panel cta">
+        <p class="muted">登录后即可申请拼车</p>
+        <a class="btn btn-primary btn-block" href="{{ url_for('login', next=request.path) }}">登录 / 注册</a>
+      </div>
+    {% elif me.id == trip.driver_id %}
+      <div class="panel cta">
+        <p class="muted small">这是你发布的行程，申请会出现在左侧。</p>
+      </div>
+    {% elif my_booking %}      <div class="panel cta">
+        <p>你已提交 <b>{{ my_booking.seats }}</b> 座申请</p>
+        <p class="badge {% if my_booking.status == 'approved' %}badge-ok{% elif my_booking.status == 'pending' %}badge-warn{% else %}badge-mute{% endif %}">
+          {{ my_booking.status_text }}
+        </p>
+        {% if my_booking.status in ('pending', 'approved') %}
+          <form method="post" action="{{ url_for('handle_booking', booking_id=my_booking.id, action='cancel') }}">
+            <button class="btn btn-ghost btn-block" type="submit">取消报名</button>
+          </form>
+        {% endif %}
+      </div>
+    {% elif not me.is_verified %}
+      <div class="panel cta">
+        <h3>先完成校内认证</h3>
+        <p class="muted small">拼车前需要用自己的学号和学校邮箱认证一次，认证后就能申请座位。</p>
+        <a class="btn btn-primary btn-block" href="{{ url_for('verify', next=request.path) }}">去认证</a>
+      </div>
+    {% elif trip.status == 'open' and not trip.is_past %}
+      <form class="panel cta" method="post" action="{{ url_for('book_trip', trip_id=trip.id) }}">
+        <h3>申请拼车</h3>
+        <label class="field">
+          <span>需要几个座位</span>
+          <input type="number" name="seats" min="1" max="{{ trip.seats_left }}" value="1" required>
+        </label>
+        <label class="field">
+          <span>给车主留言（选填）</span>
+          <textarea name="message" rows="2" placeholder="如：我 8 点在东门等你"></textarea>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">提交申请</button>
+      </form>
+    {% else %}
+      <div class="panel cta">
+        <p class="muted">该行程当前不可报名</p>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

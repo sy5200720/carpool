@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}发布行程 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>发布行程</h1>
+  <p class="muted">填清楚路线和时间，同路的同学更容易找到你。</p>
+</div>
+
+<form class="panel form" method="post" action="{{ url_for('create_trip') }}">
+  <div class="field-row">
+    <label class="field">
+      <span>出发地 <em>*</em></span>
+      <input type="text" name="from_place" value="{{ form.from_place or '' }}" required placeholder="如：长沙理工大学云塘校区">
+    </label>
+    <label class="field">
+      <span>目的地 <em>*</em></span>
+      <input type="text" name="to_place" value="{{ form.to_place or '' }}" required placeholder="如：长沙南站">
+    </label>
+  </div>
+
+  <div class="field-row">
+    <label class="field">
+      <span>出发时间 <em>*</em></span>
+      <input type="datetime-local" name="depart_time" value="{{ form.depart_time or '' }}"
+             min="{{ now.strftime('%Y-%m-%dT%H:%M') }}" required>
+    </label>
+    <label class="field">
+      <span>可拼座位数 <em>*</em></span>
+      <input type="number" name="seats_total" min="1" max="8"
+             value="{{ form.seats_total or 3 }}" required>
+      <small class="hint">不含车主自己，1～8 座</small>
+    </label>
+  </div>
+
+  <div class="field-row">
+    <label class="field">
+      <span>每人费用（元）</span>
+      <input type="number" name="price" min="0" step="1" value="{{ form.price or 0 }}">
+      <small class="hint">填 0 表示免费顺路捎带</small>
+    </label>
+    <label class="field">
+      <span>车辆信息（选填）</span>
+      <input type="text" name="car_info" value="{{ form.car_info or '' }}" placeholder="如：白色朗逸 · 湘A·12345">
+    </label>
+  </div>
+
+  <label class="field">
+    <span>补充说明（选填）</span>
+    <textarea name="note" rows="3" placeholder="行李多不多、能不能绕路接人、走哪条线……">{{ form.note or '' }}</textarea>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="need_approve" checked>
+    <span>需要我确认后才算拼车成功（推荐打开）</span>
+  </label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">发布行程</button>
+    <a class="btn btn-ghost" href="{{ url_for('index') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

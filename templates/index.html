@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}校园拼车 · 找到同路的同学{% endblock %}
+
+{% block content %}
+{% if me and not me.is_verified %}
+  <div class="notice">
+    <span class="notice-dot">!</span>
+    <span>你还没有完成校内认证，目前只能浏览。认证后才能发布行程和申请拼车。</span>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('verify') }}">去认证</a>
+  </div>
+{% endif %}
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>找不到同路的人？<br>在这儿拼一辆车。</h1>
+    <p>校区、车站、机场，说走就走的同学都在这。发布一条行程，或者直接搜。</p>
+  </div>
+
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <div class="search-fields">
+      <label class="sf">
+        <span>出发地</span>
+        <input type="text" name="from" value="{{ q_from }}" placeholder="如：云塘校区">
+      </label>
+      <span class="sf-arrow">→</span>
+      <label class="sf">
+        <span>目的地</span>
+        <input type="text" name="to" value="{{ q_to }}" placeholder="如：长沙南站">
+      </label>
+      <label class="sf sf-date">
+        <span>出发日期</span>
+        <input type="date" name="date" value="{{ q_date }}">
+      </label>
+      <button class="btn btn-primary" type="submit">搜索行程</button>
+    </div>
+    <div class="hot">
+      <span class="muted">热门路线：</span>
+      {% for a, b in hot_routes %}
+        <a class="chip" href="{{ url_for('index', **{'from': a, 'to': b}) }}">{{ a }} → {{ b }}</a>
+      {% endfor %}
+    </div>
+  </form>
+</section>
+
+<div class="section-head">
+  <h2>
+    {% if q_from or q_to or q_date %}搜索结果{% else %}即将出发{% endif %}
+    <span class="count">{{ trips|length }} 条</span>
+  </h2>
+  {% if q_from or q_to or q_date %}
+    <a class="link" href="{{ url_for('index') }}">清除筛选</a>
+  {% endif %}
+</div>
+
+{% if trips %}
+  <div class="grid">
+    {% for trip in trips %}
+      <a class="card trip" href="{{ url_for('trip_detail', trip_id=trip.id) }}">
+        <div class="trip-top">
+          <div class="route">
+            <span class="place">{{ trip.from_place }}</span>
+            <span class="route-line"><i></i></span>
+            <span class="place">{{ trip.to_place }}</span>
+          </div>
+          <span class="badge {% if trip.status == 'full' %}badge-warn{% else %}badge-ok{% endif %}">
+            {{ trip.status_text }}
+          </span>
+        </div>
+
+        <div class="trip-meta">
+          <span class="meta-item">
+            <b>{{ trip.depart_time|dt }}</b> {{ trip.depart_time|weekday }}
+          </span>
+          <span class="meta-item">余 <b>{{ trip.seats_left }}</b>/{{ trip.seats_total }} 座</span>
+          <span class="meta-item">{% if trip.price > 0 %}¥{{ '%.0f'|format(trip.price) }}/人{% else %}免费{% endif %}</span>
+        </div>
+
+        <div class="trip-foot">
+          <span class="driver">
+            <span class="avatar">{{ trip.driver.nickname[0] }}</span>
+            {{ trip.driver.nickname }}{% if trip.driver.college %} · {{ trip.driver.college }}{% endif %}
+            {% if trip.driver.is_verified %}<span class="vmark" title="已通过校内认证">✓ 已认证</span>{% endif %}
+          </span>
+          {% if trip.car_info %}<span class="muted small">{{ trip.car_info }}</span>{% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p class="empty-title">还没有匹配的行程</p>
+    <p class="muted">换个关键词试试，或者自己发一条，等同学来拼。</p>
+    <a class="btn btn-primary" href="{{ url_for('create_trip') if me else url_for('login') }}">发布行程</a>
+  </div>
+{% endif %}
+{% endblock %}

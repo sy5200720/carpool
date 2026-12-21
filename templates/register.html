@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}注册 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    <h1>注册一个账号，<br>把空座分给同路的人。</h1>
+    <p>填写昵称、手机号，方便车主和乘客互相联系。</p>
+    <ul class="auth-points">
+      <li>发布行程时填写车辆信息</li>
+      <li>收到申请后可同意或拒绝</li>
+      <li>出行前请务必核对身份</li>
+    </ul>
+  </div>
+
+  <form class="auth-card" method="post" action="{{ url_for('register') }}">
+    <h2>注册</h2>
+    <p class="muted small">已有账号？<a class="link" href="{{ url_for('login') }}">去登录</a></p>
+
+    <div class="field-row">
+      <label class="field">
+        <span>用户名</span>
+        <input type="text" name="username" value="{{ form.username or '' }}" required placeholder="3～20 个字符">
+      </label>
+      <label class="field">
+        <span>昵称</span>
+        <input type="text" name="nickname" value="{{ form.nickname or '' }}" required placeholder="同学怎么称呼你">
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>密码</span>
+        <input type="password" name="password" required placeholder="至少 6 位">
+      </label>
+      <label class="field">
+        <span>确认密码</span>
+        <input type="password" name="password2" required placeholder="再输一次">
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>手机号（选填）</span>
+        <input type="text" name="phone" value="{{ form.phone or '' }}" placeholder="方便车主联系">
+      </label>
+      <label class="field">
+        <span>学院（选填）</span>
+        <input type="text" name="college" value="{{ form.college or '' }}" placeholder="如：计算机学院">
+      </label>
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit">创建账号</button>
+  </form>
+</div>
+{% endblock %}

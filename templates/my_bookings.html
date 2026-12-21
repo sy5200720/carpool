@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}我拼的车 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>我拼的车</h1>
+  <p class="muted">共 {{ bookings|length }} 条申请记录。</p>
+</div>
+
+{% if bookings %}
+  <div class="stack">
+    {% for b in bookings %}
+      <div class="row-card static">
+        <div class="row-main">
+          <p class="row-route">
+            <a class="link" href="{{ url_for('trip_detail', trip_id=b.trip.id) }}">
+              {{ b.trip.from_place }} → {{ b.trip.to_place }}
+            </a>
+          </p>
+          <p class="muted small">
+            {{ b.trip.depart_time|dt }} {{ b.trip.depart_time|weekday }} ·
+            {{ b.seats }} 座 · 车主 {{ b.trip.driver.nickname }}
+            {% if b.trip.driver.phone %}（{{ b.trip.driver.phone }}）{% endif %}
+          </p>
+          {% if b.message %}<p class="app-msg">我的留言：“{{ b.message }}”</p>{% endif %}
+        </div>
+        <div class="row-tags">
+          <span class="badge
+            {% if b.status == 'approved' %}badge-ok{% elif b.status == 'pending' %}badge-warn{% else %}badge-mute{% endif %}">
+            {{ b.status_text }}
+          </span>
+          {% if b.status in ('pending', 'approved') %}
+            <form method="post" action="{{ url_for('handle_booking', booking_id=b.id, action='cancel') }}">
+              <button class="btn btn-ghost btn-sm" type="submit">取消</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p class="empty-title">还没有拼车记录</p>
+    <p class="muted">去首页找一条顺路的行程吧。</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">去找车</a>
+  </div>
+{% endif %}
+{% endblock %}

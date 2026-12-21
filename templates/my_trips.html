@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}我发布的行程 · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="page-head row">
+  <div>
+    <h1>我发布的行程</h1>
+    <p class="muted">共 {{ trips|length }} 条，待处理的申请会标出来。</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('create_trip') }}">+ 发布行程</a>
+</div>
+
+{% if trips %}
+  <div class="stack">
+    {% for trip in trips %}
+      <a class="row-card" href="{{ url_for('trip_detail', trip_id=trip.id) }}">
+        <div class="row-main">
+          <p class="row-route">{{ trip.from_place }} <span class="muted">→</span> {{ trip.to_place }}</p>
+          <p class="muted small">
+            {{ trip.depart_time|dt }} {{ trip.depart_time|weekday }} ·
+            余 {{ trip.seats_left }}/{{ trip.seats_total }} 座 ·
+            {% if trip.price > 0 %}¥{{ '%.0f'|format(trip.price) }}/人{% else %}免费{% endif %}
+          </p>
+        </div>
+        <div class="row-tags">
+          {% if trip.pending_count %}
+            <span class="badge badge-warn">{{ trip.pending_count }} 条待确认</span>
+          {% endif %}
+          <span class="badge {% if trip.status == 'full' %}badge-warn{% elif trip.status == 'closed' %}badge-mute{% else %}badge-ok{% endif %}">
+            {{ trip.status_text }}
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p class="empty-title">你还没发布过行程</p>
+    <p class="muted">有车有空座？发一条，帮同学也省点路费。</p>
+    <a class="btn btn-primary" href="{{ url_for('create_trip') }}">发布第一条行程</a>
+  </div>
+{% endif %}
+{% endblock %}

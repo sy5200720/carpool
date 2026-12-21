@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code or 404 }} · 校园拼车{% endblock %}
+
+{% block content %}
+<div class="empty tall">
+  <p class="empty-code">{{ code or 404 }}</p>
+  <p class="empty-title">{{ msg or '这个页面走丢了' }}</p>
+  <p class="muted">可能是行程已被删除，或者链接输错了。</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">回到首页</a>
+</div>
+{% endblock %}
