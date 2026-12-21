@@ -100,3 +100,8 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:密码@localhost:3
 3. 地图选点 + 距离估算（高德/腾讯地图 API）
 4. 信用分与投诉，恶意放鸽子扣分
 5. 分页与缓存，数据量上来后首页别一次全查
+
+## 常见问题
+
+- 端口被占用：改用 5001 启动，或先结束占用 5000 的进程。
+- 页面报 no such table：先执行 py seed.py 建表。
